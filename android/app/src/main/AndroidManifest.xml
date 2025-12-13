@@ -1,11 +1,12 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Location Permissions -->
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <application
         android:label="weather_flutter"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
-        <!-- Location Permissions -->
-        <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
-        <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+
         <activity
             android:name=".MainActivity"
             android:exported="true"
@@ -35,7 +36,7 @@
             android:value="2" />
         <meta-data
             android:name="com.google.android.geo.API_KEY"
-            android:value="AIzaSyB3q-JdsmjC63TAzXtC5DNkV2-5zwNiTXE"/>
+            android:value="AIzaSyAHNTsDAEudBPTLbB-epQ3jPlB0UgdlR0A"/>
     </application>
     <!-- Required to query activities that can process text, see:
          https://developer.android.com/training/package-visibility and

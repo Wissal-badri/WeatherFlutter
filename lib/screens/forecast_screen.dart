@@ -17,13 +17,16 @@ class ForecastScreen extends StatefulWidget {
 }
 
 class _ForecastScreenState extends State<ForecastScreen> {
-  late Future<List<Forecast>> _forecastFuture;
+  late Future<ForecastData> _forecastFuture;
   final WeatherService _weatherService = WeatherService();
 
   @override
-  void initState() {
-    super.initState();
-    _forecastFuture = _weatherService.fetchForecast('London'); // Default city logic needed or pass argument
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final args = ModalRoute.of(context)?.settings.arguments;
+    // Handle both String (city name) and potentially Map or other types if we expand later
+    final city = args is String ? args : 'Casablanca'; // Default to Casablanca or handle empty
+    _forecastFuture = _weatherService.fetchForecast(city);
   }
 
   @override
@@ -36,23 +39,43 @@ class _ForecastScreenState extends State<ForecastScreen> {
       extendBodyBehindAppBar: true,
       body: GradientBackground(
         isDarkMode: prefs.isDarkMode,
-        child: FutureBuilder<List<Forecast>>(
+        child: FutureBuilder<ForecastData>(
           future: _forecastFuture,
           builder: (context, snapshot) {
             if (snapshot.connectionState == ConnectionState.waiting) return const Center(child: CircularProgressIndicator());
             if (snapshot.hasError) return Center(child: Text('Error: ${snapshot.error}'));
-            if (!snapshot.hasData || snapshot.data!.isEmpty) return const Center(child: Text('No Data'));
+            if (!snapshot.hasData) return const Center(child: Text('No Data'));
 
-            final forecastList = snapshot.data!;
-            // Filter to get approx one per day or show all (every 3h). 
-            // API returns every 3 hours. Let's just show standard list.
+            final forecastData = snapshot.data!;
+            final forecastList = forecastData.list;
             
             return SingleChildScrollView(
-              padding: const EdgeInsets.only(top: 80, left: 16, right: 16, bottom: 16),
+              padding: const EdgeInsets.only(top: 100, left: 16, right: 16, bottom: 16),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  const Text('Temperature Trend', style: TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.bold)),
+                   // City Header
+                  Center(
+                    child: Column(
+                      children: [
+                        Text(forecastData.cityName, style: TextStyle(fontSize: 32, fontWeight: FontWeight.bold, color: prefs.isDarkMode ? Colors.white : Colors.black)),
+                        if (forecastData.countryCode.isNotEmpty) ...[
+                          const SizedBox(height: 5),
+                          Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text(forecastData.countryCode, style: TextStyle(fontSize: 18, color: prefs.isDarkMode ? Colors.white70 : Colors.black87)),
+                              const SizedBox(width: 8),
+                              Image.network('https://flagcdn.com/w320/${forecastData.countryCode.toLowerCase()}.png', width: 30),
+                            ],
+                          )
+                        ],
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 30),
+
+                  Text('Temperature Trend', style: TextStyle(color: prefs.isDarkMode ? Colors.white : Colors.black, fontSize: 20, fontWeight: FontWeight.bold)),
                   const SizedBox(height: 20),
                   SizedBox(
                     height: 200,
@@ -85,13 +108,14 @@ class _ForecastScreenState extends State<ForecastScreen> {
                         final item = forecastList[index];
                         return WeatherCard(
                           margin: const EdgeInsets.only(right: 10),
+                          color: prefs.isDarkMode ? Colors.white.withOpacity(0.1) : Colors.white.withOpacity(0.5),
                           child: Column(
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
-                              Text(DateFormat('E HH:mm').format(item.date), style: const TextStyle(color: Colors.white70, fontSize: 12)),
+                              Text(DateFormat('E HH:mm').format(item.date), style: TextStyle(color: prefs.isDarkMode ? Colors.white70 : Colors.black87, fontSize: 12)),
                               Image.network('https://openweathermap.org/img/wn/${item.iconCode}.png'),
-                              Text('${item.temperature.toStringAsFixed(1)}°', style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold)),
-                              Text(item.description, style: const TextStyle(color: Colors.white70, fontSize: 10)),
+                              Text('${item.temperature.toStringAsFixed(1)}°', style: TextStyle(color: prefs.isDarkMode ? Colors.white : Colors.black, fontSize: 18, fontWeight: FontWeight.bold)),
+                              Text(item.description, style: TextStyle(color: prefs.isDarkMode ? Colors.white70 : Colors.black87, fontSize: 10)),
                             ],
                           ),
                         );

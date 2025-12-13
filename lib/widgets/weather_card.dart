@@ -19,10 +19,10 @@ class WeatherCard extends StatelessWidget {
     return Card(
       margin: margin ?? const EdgeInsets.all(8.0),
       elevation: 4,
-      color: color, // Uses theme cardColor if null, or passed color
+      color: (color ?? Theme.of(context).cardColor).withOpacity(0.3), // More transparent/glassy
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
       child: Padding(
-        padding: padding ?? const EdgeInsets.all(16.0),
+        padding: padding ?? const EdgeInsets.all(12.0), // Reduced from 16 to 12
         child: child,
       ),
     );

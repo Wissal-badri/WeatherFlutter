@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:provider/provider.dart';
+import 'package:intl/intl.dart';
 import '../services/weather_service.dart';
 import '../models/weather_model.dart';
 import '../widgets/app_drawer.dart';
@@ -22,7 +23,21 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   void initState() {
     super.initState();
-    _getCurrentLocationWeather();
+    // Don't load location weather in initState, wait for didChangeDependencies
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // Check if a city was passed as argument (from Favorites)
+    final args = ModalRoute.of(context)?.settings.arguments;
+    if (args is String && args.isNotEmpty) {
+      // Load weather for the passed city
+      _updateWeather(args);
+    } else if (_weatherFuture == null) {
+      // No argument, load current location weather
+      _getCurrentLocationWeather();
+    }
   }
 
   Future<void> _getCurrentLocationWeather() async {
@@ -83,7 +98,7 @@ class _HomeScreenState extends State<HomeScreen> {
         isDarkMode: prefs.isDarkMode,
         child: Column(
           children: [
-            const SizedBox(height: 100), // Spacing for AppBar
+            const SizedBox(height: 60), // Reduced Spacing for AppBar
             // Search Bar
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16.0),
@@ -105,7 +120,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     decoration: InputDecoration(
                       hintText: 'Search City...',
                       filled: true,
-                      fillColor: Colors.white.withOpacity(0.9),
+                      fillColor: prefs.isDarkMode ? Colors.white.withOpacity(0.9) : Colors.white,
                       border: OutlineInputBorder(borderRadius: BorderRadius.circular(30), borderSide: BorderSide.none),
                       prefixIcon: const Icon(Icons.search, color: Colors.blueGrey),
                       contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 15),
@@ -120,10 +135,10 @@ class _HomeScreenState extends State<HomeScreen> {
                 ? Center(
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
-                      children: const [
-                        Icon(Icons.cloud_outlined, size: 80, color: Colors.white70),
-                        SizedBox(height: 10),
-                        Text("Search for a city to start", style: TextStyle(color: Colors.white70, fontSize: 18)),
+                      children: [
+                        Icon(Icons.cloud_outlined, size: 80, color: prefs.isDarkMode ? Colors.white70 : Colors.black54),
+                        const SizedBox(height: 10),
+                        Text("Search for a city to start", style: TextStyle(color: prefs.isDarkMode ? Colors.white70 : Colors.black54, fontSize: 18)),
                       ],
                     ),
                   )
@@ -133,33 +148,63 @@ class _HomeScreenState extends State<HomeScreen> {
                     if (snapshot.connectionState == ConnectionState.waiting) {
                       return const Center(child: CircularProgressIndicator());
                     } else if (snapshot.hasError) {
-                      return Center(child: Text('Error: ${snapshot.error}', style: const TextStyle(color: Colors.white)));
+                      return Center(child: Text('Error: ${snapshot.error}', style: TextStyle(color: prefs.isDarkMode ? Colors.white : Colors.black)));
                     } else if (!snapshot.hasData) {
-                      return const Center(child: Text('No Data', style: TextStyle(color: Colors.white)));
+                      return Center(child: Text('No Data', style: TextStyle(color: prefs.isDarkMode ? Colors.white : Colors.black)));
                     }
 
                     final weather = snapshot.data!;
+                    final textColor = prefs.isDarkMode ? Colors.white : Colors.black;
+                    final subTextColor = prefs.isDarkMode ? Colors.white70 : Colors.black87;
+
                   return SingleChildScrollView(
                     padding: const EdgeInsets.all(16.0),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         // Main Weather Display
-                        WeatherCard(
-                          color: Colors.white.withOpacity(0.2),
-                          child: Column(
-                            children: [
-                              Text(weather.cityName, style: Theme.of(context).textTheme.displayLarge),
-                              if (weather.countryCode.isNotEmpty)
-                                Image.network('https://flagcdn.com/w320/${weather.countryCode.toLowerCase()}.png', width: 50),
-                              Image.network('https://openweathermap.org/img/wn/${weather.iconCode}@2x.png', scale: 0.8),
-                              Text(
-                                '${weather.temperature.toStringAsFixed(1)}°${prefs.isCelsius ? 'C' : 'F'}', 
-                                style: const TextStyle(fontSize: 48, fontWeight: FontWeight.bold, color: Colors.white),
+                        Stack(
+                          children: [
+                            WeatherCard(
+                              color: prefs.isDarkMode ? Colors.white.withOpacity(0.2) : Colors.white.withOpacity(0.6),
+                              child: Column(
+                                children: [
+                                  Row(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    children: [
+                                      Flexible(child: Text(weather.cityName, style: TextStyle(fontSize: 35, fontWeight: FontWeight.bold, color: textColor), overflow: TextOverflow.ellipsis)),
+                                      if (weather.countryCode.isNotEmpty) ...[
+                                        const SizedBox(width: 10),
+                                        Image.network('https://flagcdn.com/w320/${weather.countryCode.toLowerCase()}.png', width: 40),
+                                      ],
+                                      // Favorite Toggle
+                                      IconButton(
+                                        icon: Icon(
+                                          prefs.isFavorite(weather.cityName) ? Icons.favorite : Icons.favorite_border,
+                                          color: prefs.isFavorite(weather.cityName) ? Colors.red : subTextColor,
+                                        ),
+                                        onPressed: () {
+                                          prefs.toggleFavorite(weather.cityName);
+                                          ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                                            content: Text(prefs.isFavorite(weather.cityName) 
+                                              ? '${weather.cityName} added to favorites' 
+                                              : '${weather.cityName} removed from favorites'),
+                                            duration: const Duration(seconds: 1),
+                                          ));
+                                        },
+                                      ),
+                                    ],
+                                  ),
+                                  Image.network('https://openweathermap.org/img/wn/${weather.iconCode}@2x.png', scale: 0.8),
+                                  Text(
+                                    '${weather.temperature.toStringAsFixed(1)}°${prefs.isCelsius ? 'C' : 'F'}', 
+                                    style: TextStyle(fontSize: 48, fontWeight: FontWeight.bold, color: textColor),
+                                  ),
+                                  Text(weather.description.toUpperCase(), style: TextStyle(fontSize: 18, color: subTextColor)),
+                                ],
                               ),
-                              Text(weather.description.toUpperCase(), style: const TextStyle(fontSize: 18, color: Colors.white70)),
-                            ],
-                          ),
+                            ),
+                          ],
                         ),
                         const SizedBox(height: 20),
                         
@@ -169,20 +214,53 @@ class _HomeScreenState extends State<HomeScreen> {
                           crossAxisCount: 2,
                           crossAxisSpacing: 10,
                           mainAxisSpacing: 10,
+                          childAspectRatio: 2.2, // Increased to prevent overflow
                           physics: const NeverScrollableScrollPhysics(),
                           children: [
-                            _buildDetailCard(Icons.water_drop, 'Humidity', '${weather.humidity}%'),
-                            _buildDetailCard(Icons.air, 'Wind', '${weather.windSpeed} m/s'),
-                            _buildDetailCard(Icons.speed, 'Pressure', '${weather.pressure} hPa'),
-                            _buildDetailCard(Icons.visibility, 'Visibility', '${(weather.visibility / 1000).toStringAsFixed(1)} km'),
+                            _buildDetailCard(Icons.wb_sunny, 'UV Index', weather.uvIndex.toStringAsFixed(1), color: Colors.orange, textColor: textColor, subTextColor: subTextColor),
+                            _buildDetailCard(Icons.water_drop, 'Humidity', '${weather.humidity}%', color: Colors.blueAccent, textColor: textColor, subTextColor: subTextColor),
+                            _buildDetailCard(Icons.air, 'Wind', '${weather.windSpeed} km/h', color: Colors.grey, textColor: textColor, subTextColor: subTextColor),
+                            _buildDetailCard(Icons.speed, 'Pressure', '${weather.pressure} hPa', color: Colors.lightGreen, textColor: textColor, subTextColor: subTextColor), 
+                             // Sunrise/Sunset Combined Card
+                             WeatherCard(
+                              color: prefs.isDarkMode ? Colors.white.withOpacity(0.1) : Colors.white.withOpacity(0.5),
+                              child: Column(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  Row(
+                                    mainAxisAlignment: MainAxisAlignment.spaceAround,
+                                    children: [
+                                      Column(
+                                        children: [
+                                          const Icon(Icons.wb_twilight, color: Colors.yellow, size: 24),
+                                          const SizedBox(height: 5),
+                                          Text('Sunrise', style: TextStyle(color: subTextColor, fontSize: 12)),
+                                          Text(
+                                            DateFormat('HH:mm').format(DateTime.fromMillisecondsSinceEpoch(weather.sunrise * 1000)),
+                                            style: TextStyle(color: textColor, fontWeight: FontWeight.bold),
+                                          ),
+                                        ],
+                                      ),
+                                       Column(
+                                        children: [
+                                          const Icon(Icons.nightlight_round, color: Colors.orangeAccent, size: 24),
+                                          const SizedBox(height: 5),
+                                          Text('Sunset', style: TextStyle(color: subTextColor, fontSize: 12)),
+                                          Text(
+                                            DateFormat('HH:mm').format(DateTime.fromMillisecondsSinceEpoch(weather.sunset * 1000)),
+                                            style: TextStyle(color: textColor, fontWeight: FontWeight.bold),
+                                          ),
+                                        ],
+                                      ),
+                                    ],
+                                  )
+                                ],
+                              ),
+                             ),
                           ],
                         ),
                         
                         const SizedBox(height: 20),
-                        // Navigation Buttons (Removed Search button as it's now embedded)
-                        _buildNavButton(context, '5-Day Forecast', Icons.calendar_today, '/forecast'),
-                        _buildNavButton(context, 'Weather Map', Icons.map, '/map'),
-                        _buildNavButton(context, 'Settings', Icons.settings, '/settings'),
                       ],
                     ),
                   );
@@ -195,31 +273,18 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  Widget _buildDetailCard(IconData icon, String label, String value) {
+  Widget _buildDetailCard(IconData icon, String label, String value, {Color color = Colors.white, required Color textColor, required Color subTextColor}) {
     return WeatherCard(
+      color: textColor == Colors.black ? Colors.white.withOpacity(0.5) : Colors.white.withOpacity(0.1), // Dynamic Card opacity
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(icon, size: 30, color: Colors.white),
-          const SizedBox(height: 10),
-          Text(label, style: const TextStyle(color: Colors.white70)),
-          Text(value, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: Colors.white)),
+          Icon(icon, size: 20, color: color),
+          const SizedBox(height: 3),
+          Text(label, style: TextStyle(color: subTextColor, fontSize: 10)),
+          const SizedBox(height: 1),
+          Text(value, style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: textColor)),
         ],
-      ),
-    );
-  }
-
-  Widget _buildNavButton(BuildContext context, String label, IconData icon, String route) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 10),
-      child: ElevatedButton.icon(
-        icon: Icon(icon),
-        label: Text(label),
-        style: ElevatedButton.styleFrom(
-          padding: const EdgeInsets.symmetric(vertical: 15),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
-        ),
-        onPressed: () => Navigator.pushNamed(context, route),
       ),
     );
   }

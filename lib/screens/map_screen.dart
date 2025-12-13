@@ -64,6 +64,14 @@ class _MapScreenState extends State<MapScreen> {
     }
   }
 
+  MapType _currentMapType = MapType.normal;
+
+  void _toggleMapType() {
+    setState(() {
+      _currentMapType = _currentMapType == MapType.normal ? MapType.satellite : MapType.normal;
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -78,10 +86,23 @@ class _MapScreenState extends State<MapScreen> {
               target: _center,
               zoom: 5.0,
             ),
+            mapType: _currentMapType,
             markers: _markers,
             onTap: _onTap,
-            myLocationButtonEnabled: false,
+            myLocationEnabled: true,
+            myLocationButtonEnabled: true,
             zoomControlsEnabled: false,
+          ),
+          Positioned(
+            top: 100,
+            right: 16,
+            child: FloatingActionButton(
+              heroTag: "map_type",
+              backgroundColor: Colors.white,
+              onPressed: _toggleMapType,
+              mini: true,
+              child: const Icon(Icons.layers, color: Colors.blue),
+            ),
           ),
           if (_isLoading)
             const Center(child: CircularProgressIndicator()),

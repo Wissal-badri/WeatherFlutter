@@ -10,6 +10,9 @@ class Weather {
   final double longitude;
   final int pressure;
   final String countryCode;
+  final int sunrise;
+  final int sunset;
+  final double uvIndex;
 
   Weather({
     required this.cityName,
@@ -23,6 +26,9 @@ class Weather {
     required this.longitude,
     required this.pressure,
     required this.countryCode,
+    required this.sunrise,
+    required this.sunset,
+    this.uvIndex = 0.0,
   });
 
   factory Weather.fromJson(Map<String, dynamic> json) {
@@ -38,6 +44,30 @@ class Weather {
       longitude: (json['coord']['lon'] as num).toDouble(),
       pressure: json['main']['pressure'] ?? 0,
       countryCode: json['sys']['country'] ?? '',
+      sunrise: json['sys']['sunrise'] ?? 0,
+      sunset: json['sys']['sunset'] ?? 0,
+      // UV Index is typically not in the standard 'weather' response, 
+      // it handles optional passing or default 0.0 if not present
+      uvIndex: 0.0, 
+    );
+  }
+
+  Weather copyWith({double? uvIndex}) {
+    return Weather(
+      cityName: cityName,
+      temperature: temperature,
+      description: description,
+      iconCode: iconCode,
+      humidity: humidity,
+      windSpeed: windSpeed,
+      visibility: visibility,
+      latitude: latitude,
+      longitude: longitude,
+      pressure: pressure,
+      countryCode: countryCode,
+      sunrise: sunrise,
+      sunset: sunset,
+      uvIndex: uvIndex ?? this.uvIndex,
     );
   }
 }
@@ -62,5 +92,27 @@ class Forecast {
       iconCode: json['weather'][0]['icon'] ?? '',
       description: json['weather'][0]['description'] ?? '',
     );
+  }
+}
+
+class ForecastData {
+  final List<Forecast> list;
+  final String cityName;
+  final String countryCode;
+
+  ForecastData({
+    required this.list,
+    required this.cityName,
+    required this.countryCode,
+  });
+
+  factory ForecastData.fromJson(Map<String, dynamic> json) {
+     final list = (json['list'] as List).map((e) => Forecast.fromJson(e)).toList();
+     final city = json['city'];
+     return ForecastData(
+       list: list,
+       cityName: city['name'] ?? '',
+       countryCode: city['country'] ?? '',
+     );
   }
 }

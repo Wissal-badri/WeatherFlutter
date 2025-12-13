@@ -8,6 +8,7 @@ import 'screens/search_screen.dart';
 import 'screens/forecast_screen.dart';
 import 'screens/map_screen.dart';
 import 'screens/settings_screen.dart';
+import 'screens/favorites_screen.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -42,6 +43,7 @@ class WeatherApp extends StatelessWidget {
             '/forecast': (context) => const ForecastScreen(),
             '/map': (context) => const MapScreen(),
             '/settings': (context) => const SettingsScreen(),
+            '/favorites': (context) => const FavoritesScreen(),
           },
         );
       },

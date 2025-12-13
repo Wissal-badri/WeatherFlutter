@@ -18,7 +18,7 @@ class GradientBackground extends StatelessWidget {
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
           colors: isDarkMode
-              ? [const Color(0xFF1A237E), const Color(0xFF3949AB), const Color(0xFF121212)]
+              ? [const Color(0xFF0F2027), const Color(0xFF203A43), const Color(0xFF2C5364)] // Royal Dark Gradient
               : [const Color(0xFF4FC3F7), const Color(0xFFE1F5FE), const Color(0xFFFFFFFF)],
         ),
       ),

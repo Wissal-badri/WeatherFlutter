@@ -28,6 +28,7 @@ class AppDrawer extends StatelessWidget {
           ),
           _buildDrawerItem(context, Icons.home, 'Home', '/'),
           _buildDrawerItem(context, Icons.search, 'Search City', '/search'),
+          _buildDrawerItem(context, Icons.favorite, 'Favorites', '/favorites'),
           _buildDrawerItem(context, Icons.calendar_month, 'Forecast', '/forecast'),
           _buildDrawerItem(context, Icons.map, 'Weather Map', '/map'),
           _buildDrawerItem(context, Icons.settings, 'Settings', '/settings'),

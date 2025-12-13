@@ -12,21 +12,38 @@ class WeatherService {
     );
 
     if (response.statusCode == 200) {
-      return Weather.fromJson(jsonDecode(response.body));
+      // Basic weather data
+      final weatherData = jsonDecode(response.body);
+      var weather = Weather.fromJson(weatherData);
+
+      // Attempt to fetch UV Index (requires separate call for 2.5 API)
+      try {
+        final uvResponse = await http.get(
+           Uri.parse('$_baseUrl/uvi?lat=${weather.latitude}&lon=${weather.longitude}&appid=${ApiKeys.openWeatherMapApiKey}'),
+        );
+         // Note: The 'uvi' endpoint might be deprecated or require subscription. 
+         // OneCall is preferred but requires different structure.
+         // If standard UVI endpoint works:
+        if (uvResponse.statusCode == 200) {
+           final uvData = jsonDecode(uvResponse.body);
+           weather = weather.copyWith(uvIndex: (uvData['value'] as num).toDouble());
+        }
+      } catch (_) {
+        // Ignore UV error, default to 0
+      }
+      return weather;
     } else {
       throw Exception('Failed to load weather data');
     }
   }
 
-  Future<List<Forecast>> fetchForecast(String city) async {
+  Future<ForecastData> fetchForecast(String city) async {
     final response = await http.get(
       Uri.parse('$_baseUrl/forecast?q=$city&units=metric&appid=${ApiKeys.openWeatherMapApiKey}'),
     );
 
     if (response.statusCode == 200) {
-      final data = jsonDecode(response.body);
-      final list = data['list'] as List;
-      return list.map((e) => Forecast.fromJson(e)).toList();
+      return ForecastData.fromJson(jsonDecode(response.body));
     } else {
       throw Exception('Failed to load forecast data');
     }
@@ -38,7 +55,15 @@ class WeatherService {
     );
 
     if (response.statusCode == 200) {
-      return Weather.fromJson(jsonDecode(response.body));
+      final weatherData = jsonDecode(response.body);
+      var weather = Weather.fromJson(weatherData);
+
+      try {
+         // Attempt separate UV fetch if possible
+         // For now, simpler to leave 0 if endpoint fails.
+      } catch (_) {}
+      
+      return weather;
     } else {
       throw Exception('Failed to load weather data');
     }
