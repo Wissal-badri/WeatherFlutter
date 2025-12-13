@@ -89,6 +89,7 @@ class _SearchScreenState extends State<SearchScreen> {
                 
                 if (_weather != null) ...[
                   const SizedBox(height: 20),
+
                   FadeTransition(
                     opacity: const AlwaysStoppedAnimation(1),
                     child: WeatherCard(
@@ -103,16 +104,20 @@ class _SearchScreenState extends State<SearchScreen> {
                             style: const TextStyle(fontSize: 40, fontWeight: FontWeight.bold, color: Colors.white),
                           ),
                           const SizedBox(height: 10),
-                          Wrap(
-                            spacing: 15,
-                            runSpacing: 10,
-                            alignment: WrapAlignment.center,
-                            children: [
-                              _buildDetailItem(Icons.water_drop, '${_weather!.humidity}%'),
-                              _buildDetailItem(Icons.air, '${_weather!.windSpeed} m/s'),
-                              _buildDetailItem(Icons.speed, '${_weather!.pressure} hPa'),
-                              _buildDetailItem(Icons.visibility, '${(_weather!.visibility / 1000).toStringAsFixed(1)} km'),
-                            ],
+                          LayoutBuilder(
+                            builder: (context, constraints) {
+                              return Wrap(
+                                spacing: 15,
+                                runSpacing: 10,
+                                alignment: WrapAlignment.center,
+                                children: [
+                                  _buildDetailItem(Icons.water_drop, '${_weather!.humidity}%'),
+                                  _buildDetailItem(Icons.air, '${_weather!.windSpeed} m/s'),
+                                  _buildDetailItem(Icons.speed, '${_weather!.pressure} hPa'),
+                                  _buildDetailItem(Icons.visibility, '${(_weather!.visibility / 1000).toStringAsFixed(1)} km'),
+                                ],
+                              );
+                            }
                           )
                         ],
                       ),

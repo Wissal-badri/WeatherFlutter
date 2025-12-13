@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:geolocator/geolocator.dart';
 import 'package:provider/provider.dart';
 import '../services/weather_service.dart';
 import '../models/weather_model.dart';
@@ -21,7 +22,43 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   void initState() {
     super.initState();
-    
+    _getCurrentLocationWeather();
+  }
+
+  Future<void> _getCurrentLocationWeather() async {
+    setState(() {
+      _weatherFuture = null; // Show loading
+    });
+
+    try {
+      bool serviceEnabled = await Geolocator.isLocationServiceEnabled();
+      if (!serviceEnabled) {
+        throw Exception('Location services are disabled.');
+      }
+
+      LocationPermission permission = await Geolocator.checkPermission();
+      if (permission == LocationPermission.denied) {
+        permission = await Geolocator.requestPermission();
+        if (permission == LocationPermission.denied) {
+          throw Exception('Location permissions are denied');
+        }
+      }
+
+      if (permission == LocationPermission.deniedForever) {
+        throw Exception('Location permissions are permanently denied, we cannot request permissions.');
+      }
+
+      Position position = await Geolocator.getCurrentPosition();
+      setState(() {
+        _weatherFuture = _weatherService.fetchWeatherByLocation(position.latitude, position.longitude);
+      });
+    } catch (e) {
+      if (!mounted) return;
+        // Fallback or show error
+         setState(() {
+        _weatherFuture = Future.error(e.toString());
+      });
+    }
   }
 
   void _updateWeather(String city) {

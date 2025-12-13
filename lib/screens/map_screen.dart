@@ -110,7 +110,7 @@ class _MapScreenState extends State<MapScreen> {
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
                           Image.network('https://openweathermap.org/img/wn/${_tappedWeather!.iconCode}@2x.png'),
-                          Text('${_tappedWeather!.temperature}°', style: const TextStyle(fontSize: 32, fontWeight: FontWeight.bold)),
+                          Text('${_tappedWeather!.temperature.toStringAsFixed(1)}°', style: const TextStyle(fontSize: 32, fontWeight: FontWeight.bold)),
                         ],
                       ),
                       Text(_tappedWeather!.description.toUpperCase(), style: const TextStyle(fontSize: 16, color: Colors.white70)),
@@ -123,7 +123,9 @@ class _MapScreenState extends State<MapScreen> {
                           _buildDetailItem(Icons.water_drop, '${_tappedWeather!.humidity}%'),
                           _buildDetailItem(Icons.air, '${_tappedWeather!.windSpeed} m/s'),
                           _buildDetailItem(Icons.speed, '${_tappedWeather!.pressure} hPa'),
-                          _buildDetailItem(Icons.visibility, '${(_tappedWeather!.visibility / 1000).toStringAsFixed(1)} km'),
+                           // Added visibility if available in model, ensuring consistency
+                          if (_tappedWeather!.visibility > 0)
+                            _buildDetailItem(Icons.visibility, '${(_tappedWeather!.visibility / 1000).toStringAsFixed(1)} km'),
                         ],
                       )
                     ],
