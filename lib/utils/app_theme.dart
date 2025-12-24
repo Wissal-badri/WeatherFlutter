@@ -12,7 +12,7 @@ class AppTheme {
     cardTheme: CardThemeData(
       elevation: 4,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-      color: const Color(0xCCFFFFFF), // White with 0.8 opacity
+      color: const Color(0xFFFFFFFF).withValues(alpha: 0.8), // White with 0.8 opacity
     ),
     textTheme: const TextTheme(
       displayLarge: TextStyle(fontWeight: FontWeight.bold, color: Colors.blue),
@@ -31,7 +31,7 @@ class AppTheme {
     cardTheme: CardThemeData(
       elevation: 4,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-      color: const Color(0x8A000000), // Black54 equivalent or similar
+      color: const Color(0x00000000).withValues(alpha: 0.54), // Black54 equivalent or similar
     ),
     textTheme: const TextTheme(
       displayLarge: TextStyle(fontWeight: FontWeight.bold, color: Colors.white),

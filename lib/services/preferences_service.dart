@@ -20,21 +20,21 @@ class PreferencesService extends ChangeNotifier {
 
   Future<void> loadPreferences() async {
     _prefs = await SharedPreferences.getInstance();
-    _isCelsius = _prefs.getBool('isCelsius') ?? true;
-    _isDarkMode = _prefs.getBool('isDarkMode') ?? true;
+    _isCelsius = _prefs.getBool(_unitKey) ?? true;
+    _isDarkMode = _prefs.getBool(_themeKey) ?? true;
     _favorites = _prefs.getStringList('favorites') ?? [];
     notifyListeners();
   }
 
   Future<void> toggleTheme() async {
     _isDarkMode = !_isDarkMode;
-    await _prefs.setBool('isDarkMode', _isDarkMode);
+    await _prefs.setBool(_themeKey, _isDarkMode);
     notifyListeners();
   }
 
   Future<void> toggleUnit() async {
     _isCelsius = !_isCelsius;
-    await _prefs.setBool('isCelsius', _isCelsius);
+    await _prefs.setBool(_unitKey, _isCelsius);
     notifyListeners();
   }
 

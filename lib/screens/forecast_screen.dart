@@ -92,7 +92,7 @@ class _ForecastScreenState extends State<ForecastScreen> {
                             isCurved: true,
                             color: Colors.yellow,
                             dotData: const FlDotData(show: false),
-                            belowBarData: BarAreaData(show: true, color: Colors.yellow.withOpacity(0.2)),
+                            belowBarData: BarAreaData(show: true, color: Colors.yellow.withValues(alpha: 0.2)),
                           ),
                         ],
                       ),
@@ -108,7 +108,7 @@ class _ForecastScreenState extends State<ForecastScreen> {
                         final item = forecastList[index];
                         return WeatherCard(
                           margin: const EdgeInsets.only(right: 10),
-                          color: prefs.isDarkMode ? Colors.white.withOpacity(0.1) : Colors.white.withOpacity(0.5),
+                          color: prefs.isDarkMode ? Colors.white.withValues(alpha: 0.1) : Colors.white.withValues(alpha: 0.5),
                           child: Column(
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [

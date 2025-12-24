@@ -75,7 +75,7 @@ class _MapScreenState extends State<MapScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Weather Map'), backgroundColor: Colors.transparent, elevation: 0, flexibleSpace: Container(color: Colors.blue.withOpacity(0.5))),
+      appBar: AppBar(title: const Text('Weather Map'), backgroundColor: Colors.transparent, elevation: 0, flexibleSpace: Container(color: Colors.blue.withValues(alpha: 0.5))),
       drawer: const AppDrawer(),
       extendBodyBehindAppBar: true,
       body: Stack(

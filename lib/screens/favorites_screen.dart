@@ -53,7 +53,7 @@ class FavoritesScreen extends StatelessWidget {
                       );
                     },
                     child: Card(
-                      color: (prefs.isDarkMode ? Colors.white : Colors.black).withOpacity(0.1),
+                      color: (prefs.isDarkMode ? Colors.white : Colors.black).withValues(alpha: 0.1),
                       margin: const EdgeInsets.symmetric(vertical: 8),
                       child: ListTile(
                         title: Text(

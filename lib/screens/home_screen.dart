@@ -120,7 +120,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     decoration: InputDecoration(
                       hintText: 'Search City...',
                       filled: true,
-                      fillColor: prefs.isDarkMode ? Colors.white.withOpacity(0.9) : Colors.white,
+                      fillColor: prefs.isDarkMode ? Colors.white.withValues(alpha: 0.9) : Colors.white,
                       border: OutlineInputBorder(borderRadius: BorderRadius.circular(30), borderSide: BorderSide.none),
                       prefixIcon: const Icon(Icons.search, color: Colors.blueGrey),
                       contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 15),
@@ -166,7 +166,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         Stack(
                           children: [
                             WeatherCard(
-                              color: prefs.isDarkMode ? Colors.white.withOpacity(0.2) : Colors.white.withOpacity(0.6),
+                              color: prefs.isDarkMode ? Colors.white.withValues(alpha: 0.2) : Colors.white.withValues(alpha: 0.6),
                               child: Column(
                                 children: [
                                   Row(
@@ -223,7 +223,7 @@ class _HomeScreenState extends State<HomeScreen> {
                             _buildDetailCard(Icons.speed, 'Pressure', '${weather.pressure} hPa', color: Colors.lightGreen, textColor: textColor, subTextColor: subTextColor), 
                              // Sunrise/Sunset Combined Card
                              WeatherCard(
-                              color: prefs.isDarkMode ? Colors.white.withOpacity(0.1) : Colors.white.withOpacity(0.5),
+                              color: prefs.isDarkMode ? Colors.white.withValues(alpha: 0.1) : Colors.white.withValues(alpha: 0.5),
                               child: Column(
                                 mainAxisAlignment: MainAxisAlignment.center,
                                 children: [
@@ -275,7 +275,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
   Widget _buildDetailCard(IconData icon, String label, String value, {Color color = Colors.white, required Color textColor, required Color subTextColor}) {
     return WeatherCard(
-      color: textColor == Colors.black ? Colors.white.withOpacity(0.5) : Colors.white.withOpacity(0.1), // Dynamic Card opacity
+      color: textColor == Colors.black ? Colors.white.withValues(alpha: 0.5) : Colors.white.withValues(alpha: 0.1), // Dynamic Card opacity
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [

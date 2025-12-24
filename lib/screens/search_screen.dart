@@ -69,7 +69,7 @@ class _SearchScreenState extends State<SearchScreen> {
                   decoration: InputDecoration(
                     hintText: 'Enter city name',
                     filled: true,
-                    fillColor: prefs.isDarkMode ? Colors.white.withOpacity(0.9) : Colors.white,
+                    fillColor: prefs.isDarkMode ? Colors.white.withValues(alpha: 0.9) : Colors.white,
                     border: OutlineInputBorder(borderRadius: BorderRadius.circular(30), borderSide: BorderSide.none),
                     prefixIcon: const Icon(Icons.search, color: Colors.blueGrey),
                     suffixIcon: _isLoading 
@@ -104,7 +104,7 @@ class _SearchScreenState extends State<SearchScreen> {
                               );
                             },
                             child: WeatherCard(
-                              color: prefs.isDarkMode ? Colors.white.withOpacity(0.1) : Colors.white.withOpacity(0.6),
+                              color: prefs.isDarkMode ? Colors.white.withValues(alpha: 0.1) : Colors.white.withValues(alpha: 0.6),
                               child: Column(
                                 children: [
                                   // City Name and Flag
@@ -144,7 +144,7 @@ class _SearchScreenState extends State<SearchScreen> {
                                     style: TextStyle(fontSize: 20, color: prefs.isDarkMode ? Colors.cyanAccent : Colors.blue, fontWeight: FontWeight.w500),
                                   ),
                                   const SizedBox(height: 20),
-                                  Divider(color: Colors.white.withOpacity(0.3)),
+                                  Divider(color: Colors.white.withValues(alpha: 0.3)),
                                   const SizedBox(height: 20),
                                   LayoutBuilder(
                                     builder: (context, constraints) {
@@ -167,7 +167,7 @@ class _SearchScreenState extends State<SearchScreen> {
                                     icon: const Icon(Icons.calendar_today),
                                     label: const Text('View 5-Day Forecast'),
                                     style: ElevatedButton.styleFrom(
-                                      backgroundColor: Colors.white.withOpacity(0.2),
+                                      backgroundColor: Colors.white.withValues(alpha: 0.2),
                                       foregroundColor: Colors.white,
                                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
                                     ),
